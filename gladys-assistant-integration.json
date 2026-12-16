@@ -4,176 +4,433 @@
   "name": "Essent",
   "description": {
     "en": "Essent dynamic electricity and gas prices (Netherlands): current rate and coming hours",
-    "fr": "Intégration Essent pour Gladys Assistant.",
-    "de": "Essent-Integration für Gladys Assistant.",
-    "es": "Integración de Essent para Gladys Assistant."
+    "fr": "Prix dynamiques Essent (Pays-Bas) : tarif électricité et gaz de l'heure et des heures à venir",
+    "de": "Dynamische Essent-Strom- und Gaspreise (NL): aktueller Tarif und kommende Stunden",
+    "es": "Precios dinámicos de luz y gas de Essent (Países Bajos): tarifa actual y próximas horas"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-essent:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-essent/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Reads the public Essent dynamic prices: no account and no API key. Two devices are created, electricity and gas.",
+        "fr": "Lit les prix dynamiques publics d'Essent : ni compte ni clé d'API. Deux appareils sont créés : électricité et gaz.",
+        "de": "Liest die öffentlichen dynamischen Essent-Preise: kein Konto und kein API-Schlüssel. Es entstehen zwei Geräte: Strom und Gas.",
+        "es": "Lee los precios dinámicos públicos de Essent: sin cuenta ni clave de API. Se crean dos dispositivos: electricidad y gas."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.essent.nl/",
+          "label": {
+            "en": "Essent website",
+            "fr": "Site d'Essent",
+            "de": "Essent-Website",
+            "es": "Sitio de Essent"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
+      "key": "price_basis",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Price shown",
+        "fr": "Prix affiché",
+        "de": "Angezeigter Preis",
+        "es": "Precio mostrado"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Whether prices include VAT and taxes or not.",
+        "fr": "Prix avec ou sans TVA et taxes.",
+        "de": "Preise mit oder ohne MwSt. und Steuern.",
+        "es": "Precios con o sin IVA e impuestos."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "total",
+      "options": [
+        {
+          "value": "total",
+          "label": {
+            "en": "Including VAT",
+            "fr": "TVA comprise",
+            "de": "Inklusive MwSt.",
+            "es": "IVA incluido"
+          }
+        },
+        {
+          "value": "excl_vat",
+          "label": {
+            "en": "Excluding VAT",
+            "fr": "Hors TVA",
+            "de": "Ohne MwSt.",
+            "es": "Sin IVA"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection to Essent",
+        "fr": "Tester la connexion à Essent",
+        "de": "Verbindung zu Essent testen",
+        "es": "Probar la conexión con Essent"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "price_changed",
+      "label": {
+        "en": "Hourly price changed",
+        "fr": "Prix horaire modifié",
+        "de": "Stundenpreis geändert",
+        "es": "Precio horario cambiado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A new hourly tariff starts, with its level for the day.",
+        "fr": "Un nouveau tarif horaire commence, avec son niveau du jour.",
+        "de": "Ein neuer Stundentarif beginnt, mit seinem Tagesniveau.",
+        "es": "Empieza una nueva tarifa horaria, con su nivel del día."
       },
       "fields": [
         {
-          "key": "device",
+          "key": "energy",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Energy",
+            "fr": "Énergie",
+            "de": "Energie",
+            "es": "Energía"
+          },
+          "options": [
+            {
+              "value": "electricity",
+              "label": {
+                "en": "Electricity",
+                "fr": "Électricité",
+                "de": "Strom",
+                "es": "Electricidad"
+              }
+            },
+            {
+              "value": "gas",
+              "label": {
+                "en": "Gas",
+                "fr": "Gaz",
+                "de": "Gas",
+                "es": "Gas"
+              }
+            }
+          ]
         },
         {
-          "key": "target",
+          "key": "level",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Price level",
+            "fr": "Niveau de prix",
+            "de": "Preisniveau",
+            "es": "Nivel de precio"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "low",
+              "label": {
+                "en": "Low",
+                "fr": "Bas",
+                "de": "Niedrig",
+                "es": "Bajo"
+              }
+            },
+            {
+              "value": "medium",
+              "label": {
+                "en": "Medium",
+                "fr": "Moyen",
+                "de": "Mittel",
+                "es": "Medio"
+              }
+            },
+            {
+              "value": "high",
+              "label": {
+                "en": "High",
+                "fr": "Élevé",
+                "de": "Hoch",
+                "es": "Alto"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "energy",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Energy",
+            "fr": "Énergie",
+            "de": "Energie",
+            "es": "Energía"
+          }
+        },
+        {
+          "key": "level",
+          "type": "string",
+          "label": {
+            "en": "Price level",
+            "fr": "Niveau de prix",
+            "de": "Preisniveau",
+            "es": "Nivel de precio"
+          }
+        },
+        {
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "New price",
+            "fr": "Nouveau prix",
+            "de": "Neuer Preis",
+            "es": "Nuevo precio"
+          }
+        },
+        {
+          "key": "next_price",
+          "type": "number",
+          "label": {
+            "en": "Next hour price",
+            "fr": "Prix de l'heure suivante",
+            "de": "Preis der nächsten Stunde",
+            "es": "Precio de la próxima hora"
+          }
+        },
+        {
+          "key": "unit",
+          "type": "string",
+          "label": {
+            "en": "Unit",
+            "fr": "Unité",
+            "de": "Einheit",
+            "es": "Unidad"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_prices",
+      "label": {
+        "en": "Refresh Essent prices",
+        "fr": "Actualiser les prix Essent",
+        "de": "Essent-Preise aktualisieren",
+        "es": "Actualizar precios de Essent"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Fetch the latest prices from Essent now.",
+        "fr": "Récupère maintenant les derniers prix d'Essent.",
+        "de": "Ruft jetzt die neuesten Preise von Essent ab.",
+        "es": "Obtiene ahora los últimos precios de Essent."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "electricity_price",
+          "type": "number",
+          "label": {
+            "en": "Electricity price",
+            "fr": "Prix de l'électricité",
+            "de": "Strompreis",
+            "es": "Precio de la electricidad"
+          }
+        },
+        {
+          "key": "gas_price",
+          "type": "number",
+          "label": {
+            "en": "Gas price",
+            "fr": "Prix du gaz",
+            "de": "Gaspreis",
+            "es": "Precio del gas"
+          }
+        }
+      ]
+    },
+    {
+      "key": "find_cheapest_hour",
+      "label": {
+        "en": "Find the cheapest hour",
+        "fr": "Trouver l'heure la moins chère",
+        "de": "Günstigste Stunde finden",
+        "es": "Encontrar la hora más barata"
+      },
+      "description": {
+        "en": "Finds the cheapest hourly tariff in the coming hours.",
+        "fr": "Trouve le tarif horaire le moins cher des heures à venir.",
+        "de": "Findet den günstigsten Stundentarif der kommenden Stunden.",
+        "es": "Encuentra la tarifa horaria más barata de las próximas horas."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
+          "key": "energy",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Energy",
+            "fr": "Énergie",
+            "de": "Energie",
+            "es": "Energía"
+          },
+          "required": true,
+          "default": "electricity",
+          "options": [
+            {
+              "value": "electricity",
+              "label": {
+                "en": "Electricity",
+                "fr": "Électricité",
+                "de": "Strom",
+                "es": "Electricidad"
+              }
+            },
+            {
+              "value": "gas",
+              "label": {
+                "en": "Gas",
+                "fr": "Gaz",
+                "de": "Gas",
+                "es": "Gas"
+              }
+            }
+          ]
+        },
+        {
+          "key": "hours",
+          "type": "number",
+          "label": {
+            "en": "Look ahead (hours)",
+            "fr": "Horizon (heures)",
+            "de": "Vorausschau (Stunden)",
+            "es": "Horizonte (horas)"
+          },
+          "required": false,
+          "default": 24,
+          "min": 1,
+          "max": 48
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "start",
+          "type": "string",
+          "label": {
+            "en": "Start (ISO date)",
+            "fr": "Début (date ISO)",
+            "de": "Beginn (ISO-Datum)",
+            "es": "Inicio (fecha ISO)"
+          }
+        },
+        {
+          "key": "hours_from_now",
+          "type": "number",
+          "label": {
+            "en": "Hours from now",
+            "fr": "Heures à partir de maintenant",
+            "de": "Stunden ab jetzt",
+            "es": "Horas desde ahora"
+          }
+        },
+        {
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "Price",
+            "fr": "Prix",
+            "de": "Preis",
+            "es": "Precio"
+          }
+        },
+        {
+          "key": "unit",
+          "type": "string",
+          "label": {
+            "en": "Unit",
+            "fr": "Unité",
+            "de": "Einheit",
+            "es": "Unidad"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "essent_prices",
+      "label": {
+        "en": "Essent prices",
+        "fr": "Prix Essent",
+        "de": "Essent-Preise",
+        "es": "Precios Essent"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Current price, level, cheapest hour and curve of the coming hours.",
+        "fr": "Prix actuel, niveau, heure la moins chère et courbe des heures à venir.",
+        "de": "Aktueller Preis, Niveau, günstigste Stunde und Kurve der kommenden Stunden.",
+        "es": "Precio actual, nivel, hora más barata y curva de las próximas horas."
+      },
+      "icon": "zap",
+      "action_timeout_seconds": 30,
+      "settings": [
+        {
+          "key": "energy",
+          "type": "select",
+          "label": {
+            "en": "Energy",
+            "fr": "Énergie",
+            "de": "Energie",
+            "es": "Energía"
+          },
+          "required": true,
+          "default": "electricity",
+          "options": [
+            {
+              "value": "electricity",
+              "label": {
+                "en": "Electricity",
+                "fr": "Électricité",
+                "de": "Strom",
+                "es": "Electricidad"
+              }
+            },
+            {
+              "value": "gas",
+              "label": {
+                "en": "Gas",
+                "fr": "Gaz",
+                "de": "Gas",
+                "es": "Gas"
+              }
+            }
+          ]
+        }
+      ]
     }
-  ]
+  ],
+  "countries": ["NL"]
 }

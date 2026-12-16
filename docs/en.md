@@ -10,11 +10,18 @@ Essent dynamic electricity and gas prices (Netherlands): current rate and coming
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+The integration reads the public Essent dynamic prices (Netherlands only, no account or API key needed). In the **Configuration** tab, choose the price shown: including or excluding VAT. The **Test the connection to Essent** button checks that the service answers.
 
 ## Usage
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+Discover the devices: **Essent electricity** and **Essent gas**. Each one has the current price, the next hour price and the lowest, average and highest price of the day (in euros per kWh or per m³). They refresh every minute, and the tariffs change on the hour. Tomorrow's prices are published by Essent in the afternoon.
+
+## Scenes and dashboards
+
+- **Trigger** _Hourly price changed_: starts when a new hourly tariff begins. Filter on the energy and the level of the price (low, medium, high: the position in the day's range). Variables: energy, level, price, next_price, unit.
+- **Action** _Refresh Essent prices_: fetches the latest prices (outputs `electricity_price`, `gas_price`).
+- **Action** _Find the cheapest hour_: finds the cheapest hourly tariff within the next hours (outputs `start`, `hours_from_now`, `price`, `unit`).
+- **Widget** _Essent prices_: the current price, the level, the cheapest hour and the curve of the coming hours for electricity or gas, with a refresh button.
 
 ## Help
 
