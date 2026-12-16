@@ -13,5 +13,19 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Essent integration, created from the Gladys JavaScript template.
+- Electricity and gas devices with the current price, the next hour price and the lowest, average and highest price of the day, read from the public Essent dynamic prices API (Netherlands, cloud, no account).
+- `price_changed` scene trigger, fired at each new hourly tariff with the price level of the day.
+- `refresh_prices` and `find_cheapest_hour` scene actions.
+- `essent_prices` dashboard widget: current price, level, cheapest hour and curve of the coming hours.
+- Price shown with or without VAT (configuration), and a button to test the connection.
+- Descriptions and texts in English, French, German and Spanish; documentation in the four languages.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is already at its latest version (0.16.1).
+
+### Removed
+
+- The demonstration devices, weather driver and demo scene entries of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-essent/commits/main
