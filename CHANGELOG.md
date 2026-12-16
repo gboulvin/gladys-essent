@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
 ### Added
 
 - First version of the Essent integration, created from the Gladys JavaScript template.
@@ -28,4 +30,5 @@ the notes of the version's GitHub Release.
 
 - The demonstration devices, weather driver and demo scene entries of the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-essent/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-essent/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-essent/releases/tag/v1.1.0
