@@ -35,13 +35,16 @@ const TITLES = {
   gas: { en: 'Gas', fr: 'Gaz', de: 'Gas', es: 'Gas' },
 };
 
-const hourLabel = (ms) =>
-  new Intl.DateTimeFormat('nl-NL', {
-    timeZone: 'Europe/Amsterdam',
-    weekday: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(ms));
+// Built once: each Intl.DateTimeFormat holds native ICU memory the garbage
+// collector does not see, so one per widget render would grow the container.
+const HOUR_FORMAT = new Intl.DateTimeFormat('nl-NL', {
+  timeZone: 'Europe/Amsterdam',
+  weekday: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+const hourLabel = (ms) => HOUR_FORMAT.format(new Date(ms));
 
 export const WIDGETS = {
   [ESSENT_PRICES_WIDGET]: {
